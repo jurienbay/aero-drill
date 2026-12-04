@@ -1,0 +1,4 @@
+[build]
+no_default_features = true
+features = ["web"]
+public_url = "./"
