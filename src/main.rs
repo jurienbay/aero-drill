@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     loop {
         app.tick();
-        terminal.draw(|f| ui::draw(f, &app))?;
+        terminal.draw(|f| ui::draw(f, &mut app))?;
 
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ==========================================
 #[cfg(feature = "web")]
 fn main() -> std::io::Result<()> {
-    use app::Topic;
+    use app::{KeypadAction, Topic};
     use ratatui::Terminal;
     use ratzilla::{
         event::{KeyCode, MouseButton, MouseEventKind},
@@ -83,6 +83,7 @@ fn main() -> std::io::Result<()> {
     use std::{cell::RefCell, rc::Rc};
 
     let app = Rc::new(RefCell::new(App::new()));
+    app.borrow_mut().switch_topic(Topic::OneInSixty);
 
     let backend = DomBackend::new()?;
     let mut terminal = Terminal::new(backend)?;
@@ -135,13 +136,65 @@ fn main() -> std::io::Result<()> {
             let col = mouse_event.col;
             let row = mouse_event.row;
 
-            // Row 1: Top border title -> Toggle Checkride Mix Mode
+            // 1. Check On-Screen Keypad & Mobile Nav Hitboxes
+            let mut hit_action = None;
+            for (rect, action) in &app.keypad_rects {
+                if col >= rect.x
+                    && col < rect.x + rect.width
+                    && row >= rect.y
+                    && row < rect.y + rect.height
+                {
+                    hit_action = Some(*action);
+                    break;
+                }
+            }
+
+            if let Some(action) = hit_action {
+                match action {
+                    KeypadAction::Digit(c) => {
+                        if app.feedback.is_none() {
+                            app.input.push(c);
+                        }
+                    }
+                    KeypadAction::Minus => {
+                        if app.feedback.is_none() && app.input.is_empty() {
+                            app.input.push('-');
+                        }
+                    }
+                    KeypadAction::Backspace => {
+                        if app.feedback.is_none() {
+                            app.input.pop();
+                        }
+                    }
+                    KeypadAction::Enter => {
+                        if app.feedback.is_some() {
+                            app.next_question();
+                        } else if !app.input.is_empty() {
+                            app.submit();
+                        }
+                    }
+                    KeypadAction::PrevTopic => {
+                        let prev = app.topic.prev();
+                        app.switch_topic(prev);
+                    }
+                    KeypadAction::NextTopic => {
+                        let next = app.topic.next();
+                        app.switch_topic(next);
+                    }
+                    KeypadAction::ToggleMix => {
+                        app.toggle_mix_mode();
+                    }
+                }
+                return;
+            }
+
+            // 2. Widescreen Row 1: Top border title -> Toggle Checkride Mix Mode
             if row == 1 {
                 app.toggle_mix_mode();
                 return;
             }
 
-            // Row 2: Tab labels row -> Jump directly to clicked tab
+            // 3. Widescreen Row 2: Tab labels row -> Jump directly to clicked tab
             if row == 2 && col >= 2 {
                 let titles = Topic::titles();
                 let mut cursor_x: u16 = 2; // 1 for outer margin + 1 for left border
@@ -178,7 +231,7 @@ fn main() -> std::io::Result<()> {
     terminal.draw_web(move |f| {
         let mut app = app.borrow_mut();
         app.tick();
-        ui::draw(f, &app);
+        ui::draw(f, &mut app);
     });
 
     Ok(())

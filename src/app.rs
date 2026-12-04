@@ -1,11 +1,26 @@
 use crate::drills::Scenario;
 use rand::RngExt;
 
+#[cfg(feature = "web")]
+use ratatui::layout::Rect;
+
 #[cfg(not(feature = "web"))]
 use std::time::{Duration, Instant};
 
 #[cfg(feature = "web")]
 use web_time::{Duration, Instant};
+
+#[cfg(feature = "web")]
+#[derive(Copy, Clone, PartialEq)]
+pub enum KeypadAction {
+    Digit(char),
+    Minus,
+    Backspace,
+    Enter,
+    PrevTopic,
+    NextTopic,
+    ToggleMix,
+}
 
 #[derive(Copy, Clone, PartialEq)]
 pub enum Topic {
@@ -100,8 +115,11 @@ pub struct App {
     pub feedback: Option<(bool, String)>,
     pub streak: u32,
     pub mix_mode: bool,
+    pub started: bool,
     pub question_started: Instant,
     pub time_limit: Duration,
+    #[cfg(feature = "web")]
+    pub keypad_rects: Vec<(Rect, KeypadAction)>,
 }
 
 impl App {
@@ -114,8 +132,11 @@ impl App {
             feedback: None,
             streak: 0,
             mix_mode: false,
+            started: false,
             question_started: Instant::now(),
             time_limit: Duration::from_secs(18),
+            #[cfg(feature = "web")]
+            keypad_rects: Vec::new(),
         }
     }
 
@@ -178,6 +199,11 @@ impl App {
     }
 
     pub fn tick(&mut self) {
+        if !self.started {
+            self.started = true;
+            self.question_started = Instant::now();
+            return;
+        }
         if self.feedback.is_none() && self.question_started.elapsed() >= self.time_limit {
             self.streak = 0;
             self.feedback = Some((

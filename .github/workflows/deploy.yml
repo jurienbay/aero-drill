@@ -2,7 +2,7 @@ name: Deploy Aero-Drill to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["master"]
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         uses: jetli/trunk-action@v0.4.0
 
       - name: Build WASM release bundle
-        run: trunk build --release
+        run: trunk build --release --public-url "/${{ github.event.repository.name }}/"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
