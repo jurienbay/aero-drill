@@ -1,9 +1,5 @@
-mod app;
-mod drills;
-mod instruments;
-mod ui;
-
-use app::App;
+use aero_drill::app::App;
+use aero_drill::ui;
 
 // ==========================================
 // 1. NATIVE TERMINAL ENTRYPOINT (Crossterm)
@@ -40,23 +36,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     KeyCode::Tab | KeyCode::Right => app.switch_topic(app.topic.next()),
                     KeyCode::BackTab | KeyCode::Left => app.switch_topic(app.topic.prev()),
                     KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
-                    KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => {
-                        if app.feedback.is_none() {
-                            app.input.push(c);
-                        }
-                    }
-                    KeyCode::Backspace => {
-                        if app.feedback.is_none() {
-                            app.input.pop();
-                        }
-                    }
-                    KeyCode::Enter => {
-                        if app.feedback.is_some() {
-                            app.next_question();
-                        } else if !app.input.is_empty() {
-                            app.submit();
-                        }
-                    }
+                    KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
+                    KeyCode::Backspace => app.pop_char(),
+                    KeyCode::Enter => app.press_enter(),
                     _ => {}
                 }
             }
@@ -74,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ==========================================
 #[cfg(feature = "web")]
 fn main() -> std::io::Result<()> {
-    use app::{KeypadAction, Topic};
+    use aero_drill::app::{KeypadAction, Topic};
     use ratatui::Terminal;
     use ratzilla::{
         event::{KeyCode, MouseButton, MouseEventKind},
@@ -103,23 +85,9 @@ fn main() -> std::io::Result<()> {
                     app.switch_topic(prev);
                 }
                 KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
-                KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => {
-                    if app.feedback.is_none() {
-                        app.input.push(c);
-                    }
-                }
-                KeyCode::Backspace => {
-                    if app.feedback.is_none() {
-                        app.input.pop();
-                    }
-                }
-                KeyCode::Enter => {
-                    if app.feedback.is_some() {
-                        app.next_question();
-                    } else if !app.input.is_empty() {
-                        app.submit();
-                    }
-                }
+                KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
+                KeyCode::Backspace => app.pop_char(),
+                KeyCode::Enter => app.press_enter(),
                 _ => {}
             }
         }

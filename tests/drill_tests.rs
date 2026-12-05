@@ -1,0 +1,148 @@
+use aero_drill::app::{App, Topic};
+use aero_drill::drills::Scenario;
+use aero_drill::instruments;
+use std::time::Duration;
+
+fn all_topics() -> [Topic; 9] {
+    [
+        Topic::OneInSixty,
+        Topic::Crosswind,
+        Topic::DensityAlt,
+        Topic::Tod,
+        Topic::Fuel,
+        Topic::Tsd,
+        Topic::Tas,
+        Topic::CloudBase,
+        Topic::Drift,
+    ]
+}
+
+#[test]
+fn all_drills_generate_valid_scenarios() {
+    for topic in all_topics() {
+        for _ in 0..50 {
+            let s = Scenario::generate(topic);
+            assert!(!s.prompt_lines.is_empty(), "Prompt lines empty");
+            assert!(!s.instrument_art.is_empty(), "Instrument art empty");
+            assert!(!s.question.is_empty(), "Question empty");
+            assert!(!s.explanation.is_empty(), "Explanation empty");
+            assert!(s.tolerance >= 0, "Tolerance must be non-negative");
+        }
+    }
+}
+
+#[test]
+fn one_in_sixty_bounds_are_realistic() {
+    for _ in 0..100 {
+        let s = Scenario::generate(Topic::OneInSixty);
+        // Max dist_off = 5 NM, min dist_flown = 10 NM -> max TE = 30 deg
+        assert!(s.answer >= 1 && s.answer <= 30, "Unexpected TE: {}", s.answer);
+        assert_eq!(s.tolerance, 0);
+    }
+}
+
+#[test]
+fn crosswind_and_drift_bounds_are_valid() {
+    for _ in 0..100 {
+        let xw = Scenario::generate(Topic::Crosswind);
+        assert!(xw.answer >= 0 && xw.answer <= 30, "Unexpected xwind: {}", xw.answer);
+
+        let drift = Scenario::generate(Topic::Drift);
+        assert!(drift.answer >= 0 && drift.answer <= 30, "Unexpected drift: {}", drift.answer);
+    }
+}
+
+#[test]
+fn tod_fuel_tsd_tas_cloudbase_bounds_are_positive() {
+    for _ in 0..100 {
+        let tod = Scenario::generate(Topic::Tod);
+        assert!(tod.answer >= 9 && tod.answer <= 39, "Unexpected TOD: {}", tod.answer);
+
+        let fuel = Scenario::generate(Topic::Fuel);
+        assert!(fuel.answer >= 60 && fuel.answer <= 180, "Unexpected endurance: {}", fuel.answer);
+
+        let tsd = Scenario::generate(Topic::Tsd);
+        assert!(tsd.answer >= 8 && tsd.answer <= 50, "Unexpected ETE: {}", tsd.answer);
+
+        let tas = Scenario::generate(Topic::Tas);
+        assert!(tas.answer >= 108 && tas.answer <= 260, "Unexpected TAS: {}", tas.answer);
+
+        let cloud = Scenario::generate(Topic::CloudBase);
+        assert!(cloud.answer >= 800 && cloud.answer <= 5600, "Unexpected cloud base: {}", cloud.answer);
+    }
+}
+
+#[test]
+fn topic_navigation_cycles_cleanly_forward_and_backward() {
+    let mut current = Topic::OneInSixty;
+    for expected_idx in 0..9 {
+        assert_eq!(current.index(), expected_idx);
+        current = current.next();
+    }
+    assert_eq!(current.index(), 0, "Should wrap back to OneInSixty");
+
+    // Step backward from 0 -> 8 (Drift)
+    let prev = current.prev();
+    assert_eq!(prev.index(), 8);
+}
+
+#[test]
+fn app_grading_streak_and_adaptive_timer() {
+    let mut app = App::new();
+    assert_eq!(app.streak, 0);
+    assert_eq!(app.time_limit, Duration::from_secs(18));
+
+    // Submit 3 correct answers -> streak 3 -> timer tightens to 14s
+    for expected_streak in 1..=3 {
+        app.input = app.scenario.answer.to_string();
+        app.submit();
+        assert_eq!(app.streak, expected_streak);
+        assert!(matches!(app.feedback, Some((true, _))));
+        app.next_question();
+    }
+    assert_eq!(app.time_limit, Duration::from_secs(14));
+
+    // Submit 3 more correct answers -> streak 6 -> timer tightens to 10s
+    for _ in 0..3 {
+        app.input = app.scenario.answer.to_string();
+        app.submit();
+        app.next_question();
+    }
+    assert_eq!(app.streak, 6);
+    assert_eq!(app.time_limit, Duration::from_secs(10));
+
+    // Submit wrong answer -> resets streak to 0
+    app.input = (app.scenario.answer + 9999).to_string();
+    app.submit();
+    assert_eq!(app.streak, 0);
+    assert!(matches!(app.feedback, Some((false, _))));
+}
+
+#[test]
+fn app_accepts_answers_within_tolerance() {
+    let mut app = App::new();
+    app.switch_topic(Topic::DensityAlt); // Tolerance is 150 ft
+
+    let within_tol = app.scenario.answer + 100;
+    app.input = within_tol.to_string();
+    app.submit();
+
+    assert_eq!(app.streak, 1);
+    assert!(matches!(app.feedback, Some((true, _))));
+}
+
+#[test]
+fn ascii_instruments_render_expected_lines() {
+    let cdi_left = instruments::render_cdi(3, true);
+    assert_eq!(cdi_left.len(), 4);
+    assert!(cdi_left[3].contains("3 NM LEFT OF TRK"));
+
+    let rwy = instruments::render_runway_wind(27, 45, 20, true);
+    assert_eq!(rwy.len(), 4);
+    assert!(rwy[2].contains("27"));
+
+    let vnav = instruments::render_vnav_profile(10000, 2000);
+    assert_eq!(vnav.len(), 4);
+    assert!(vnav[0].contains("10000"));
+    assert!(vnav[3].contains("2000"));
+}

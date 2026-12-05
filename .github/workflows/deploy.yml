@@ -29,6 +29,9 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Run unit and integration tests
+        run: cargo test --verbose
+
       - name: Install Trunk
         uses: jetli/trunk-action@v0.4.0
 

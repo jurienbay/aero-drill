@@ -69,7 +69,11 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
     f.render_widget(
         Paragraph::new(" ◀ ")
             .alignment(Alignment::Center)
-            .style(Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD))
+            .style(
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
+            )
             .block(Block::default().borders(Borders::ALL)),
         nav_chunks[0],
     );

@@ -216,6 +216,27 @@ impl App {
         }
     }
 
+    pub fn push_char(&mut self, c: char) {
+        if self.feedback.is_some() {
+            self.next_question();
+        }
+        self.input.push(c);
+    }
+
+    pub fn pop_char(&mut self) {
+        if self.feedback.is_none() {
+            self.input.pop();
+        }
+    }
+
+    pub fn press_enter(&mut self) {
+        if self.feedback.is_some() {
+            self.next_question();
+        } else if !self.input.is_empty() {
+            self.submit();
+        }
+    }
+
     pub fn submit(&mut self) {
         if let Ok(val) = self.input.trim().parse::<i32>() {
             let diff = (val - self.scenario.answer).abs();
