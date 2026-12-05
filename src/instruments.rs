@@ -232,3 +232,12 @@ pub fn render_glide_cone(alt_ft: i32, ratio: i32) -> Vec<String> {
         "  ~~~~╲______[RWY] (? NM)".to_string(),
     ]
 }
+
+pub fn render_air_law_card(reg: &str, tag: &str) -> Vec<String> {
+    vec![
+        format!("  ┌── {} ──┐", reg),
+        format!("  │  REF : {:<13} │", tag),
+        "  │  JUR : CASA / AIP AUS │".to_string(),
+        "  └───────────────────────┘".to_string(),
+    ]
+}

@@ -36,6 +36,7 @@ pub enum Topic {
     CloudTypes,
     Metar,
     Glide,
+    AirLaw,
 }
 
 impl std::fmt::Display for Topic {
@@ -45,7 +46,7 @@ impl std::fmt::Display for Topic {
 }
 
 impl Topic {
-    pub const ALL: [Topic; 12] = [
+    pub const ALL: [Topic; 13] = [
         Topic::OneInSixty,
         Topic::Crosswind,
         Topic::DensityAlt,
@@ -58,6 +59,7 @@ impl Topic {
         Topic::CloudTypes,
         Topic::Metar,
         Topic::Glide,
+        Topic::AirLaw,
     ];
 
     pub fn label(&self) -> &'static str {
@@ -74,6 +76,7 @@ impl Topic {
             Topic::CloudTypes => "Cloud",
             Topic::Metar => "METAR",
             Topic::Glide => "Glide",
+            Topic::AirLaw => "Air Law",
         }
     }
 

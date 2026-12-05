@@ -1,3 +1,4 @@
+pub mod air_law;
 pub mod cloud_types;
 pub mod cloudbase;
 pub mod crosswind;
@@ -38,6 +39,7 @@ impl Scenario {
             Topic::CloudTypes => cloud_types::generate(),
             Topic::Metar => metar::generate(),
             Topic::Glide => glide::generate(),
+            Topic::AirLaw => air_law::generate(),
         }
     }
 }
