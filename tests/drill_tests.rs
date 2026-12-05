@@ -3,7 +3,7 @@ use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
 
-fn all_topics() -> [Topic; 11] {
+fn all_topics() -> [Topic; 12] {
     [
         Topic::OneInSixty,
         Topic::Crosswind,
@@ -16,6 +16,7 @@ fn all_topics() -> [Topic; 11] {
         Topic::Drift,
         Topic::CloudTypes,
         Topic::Metar,
+        Topic::Glide,
     ]
 }
 
@@ -77,15 +78,15 @@ fn tod_fuel_tsd_tas_cloudbase_bounds_are_positive() {
 #[test]
 fn topic_navigation_cycles_cleanly_forward_and_backward() {
     let mut current = Topic::OneInSixty;
-    for expected_idx in 0..11 {
+    for expected_idx in 0..12 {
         assert_eq!(current.index(), expected_idx);
         current = current.next();
     }
     assert_eq!(current.index(), 0, "Should wrap back to OneInSixty");
 
-    // Step backward from 0 -> 10 (Metar)
+    // Step backward from 0 -> 11 (Glide)
     let prev = current.prev();
-    assert_eq!(prev.index(), 10);
+    assert_eq!(prev.index(), 11);
 }
 
 #[test]

@@ -4,6 +4,7 @@ pub mod crosswind;
 pub mod density_alt;
 pub mod drift;
 pub mod fuel;
+pub mod glide;
 pub mod metar;
 pub mod one_in_sixty;
 pub mod tas;
@@ -36,6 +37,7 @@ impl Scenario {
             Topic::Drift => drift::generate(),
             Topic::CloudTypes => cloud_types::generate(),
             Topic::Metar => metar::generate(),
+            Topic::Glide => glide::generate(),
         }
     }
 }

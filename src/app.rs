@@ -35,6 +35,7 @@ pub enum Topic {
     Drift,
     CloudTypes,
     Metar,
+    Glide,
 }
 
 impl Topic {
@@ -51,6 +52,7 @@ impl Topic {
             " [8] Drift ",
             " [9] Cloud ",
             " [10] METAR ",
+            " [11] Glide ",
         ]
     }
 
@@ -67,6 +69,7 @@ impl Topic {
             Topic::Drift => 8,
             Topic::CloudTypes => 9,
             Topic::Metar => 10,
+            Topic::Glide => 11,
         }
     }
 
@@ -82,13 +85,14 @@ impl Topic {
             Topic::CloudBase => Topic::Drift,
             Topic::Drift => Topic::CloudTypes,
             Topic::CloudTypes => Topic::Metar,
-            Topic::Metar => Topic::OneInSixty,
+            Topic::Metar => Topic::Glide,
+            Topic::Glide => Topic::OneInSixty,
         }
     }
 
     pub fn prev(&self) -> Self {
         match self {
-            Topic::OneInSixty => Topic::Metar,
+            Topic::OneInSixty => Topic::Glide,
             Topic::Crosswind => Topic::OneInSixty,
             Topic::DensityAlt => Topic::Crosswind,
             Topic::Tod => Topic::DensityAlt,
@@ -99,12 +103,13 @@ impl Topic {
             Topic::Drift => Topic::CloudBase,
             Topic::CloudTypes => Topic::Drift,
             Topic::Metar => Topic::CloudTypes,
+            Topic::Glide => Topic::Metar,
         }
     }
 
     pub fn random() -> Self {
         let mut rng = rand::rng();
-        match rng.random_range(0..11) {
+        match rng.random_range(0..12) {
             0 => Topic::OneInSixty,
             1 => Topic::Crosswind,
             2 => Topic::DensityAlt,
@@ -115,7 +120,8 @@ impl Topic {
             7 => Topic::CloudBase,
             8 => Topic::Drift,
             9 => Topic::CloudTypes,
-            _ => Topic::Metar,
+            10 => Topic::Metar,
+            _ => Topic::Glide,
         }
     }
 }

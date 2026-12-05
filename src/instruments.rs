@@ -223,3 +223,12 @@ pub fn render_metar_tape(station: &str, wind: &str, vis: &str, wx: &str) -> Vec<
         "  RULE : 100ft/unit | CAVOK=10km+".to_string(),
     ]
 }
+
+pub fn render_glide_cone(alt_ft: i32, ratio: i32) -> Vec<String> {
+    vec![
+        format!("  [✈] {:>5} ft AGL ({}:1)", alt_ft, ratio),
+        "    ╲".to_string(),
+        "     ╲  Best Glide Vg".to_string(),
+        "  ~~~~╲______[RWY] (? NM)".to_string(),
+    ]
+}
