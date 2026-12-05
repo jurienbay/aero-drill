@@ -188,3 +188,17 @@ pub fn render_air_law_card(reg: &str, tag: &str) -> Vec<String> {
         "  └───────────────────────┘".to_string(),
     ]
 }
+
+pub fn render_pnr_etp(gs_out: i32, gs_home: i32, is_etp: bool) -> Vec<String> {
+    let marker = if is_etp { "[ETP]" } else { "[PNR]" };
+    vec![
+        format!("  [DEP] ◀── {}kt ── {} ── {}kt ──▶ [DEST]", gs_home, marker, gs_out),
+        "    │                 ▲                 │".to_string(),
+        format!("    └─── Turn Back ───┴─── Continue ────┘"),
+        if is_etp {
+            "  RULE: Equal TIME to Dep or Dest".to_string()
+        } else {
+            "  RULE: Max fuel-safe point of return".to_string()
+        },
+    ]
+}

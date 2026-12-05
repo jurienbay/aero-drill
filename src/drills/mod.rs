@@ -11,6 +11,7 @@ pub mod one_in_sixty;
 pub mod tas;
 pub mod tod;
 pub mod tsd;
+pub mod pnr_etp;
 
 use crate::app::Topic;
 
@@ -40,6 +41,7 @@ impl Scenario {
             Topic::Metar => metar::generate(),
             Topic::Glide => glide::generate(),
             Topic::AirLaw => air_law::generate(),
+            Topic::PnrEtp => pnr_etp::generate(),
         }
     }
 }

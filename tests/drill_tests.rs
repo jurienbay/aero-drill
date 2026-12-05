@@ -3,7 +3,9 @@ use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
 
-fn all_topics() -> [Topic; 13] {
+const NUM_OF_TOPICS: usize = 14;
+
+fn all_topics() -> [Topic; NUM_OF_TOPICS] {
     Topic::ALL
 }
 
@@ -65,15 +67,15 @@ fn tod_fuel_tsd_tas_cloudbase_bounds_are_positive() {
 #[test]
 fn topic_navigation_cycles_cleanly_forward_and_backward() {
     let mut current = Topic::OneInSixty;
-    for expected_idx in 0..13 {
+    for expected_idx in 0..NUM_OF_TOPICS {
         assert_eq!(current.index(), expected_idx);
         current = current.next();
     }
     assert_eq!(current.index(), 0, "Should wrap back to OneInSixty");
 
-    // Step backward from 0 -> 12
+    // Step backward from 0 -> `NUM_OF_TOPICS - 1`.
     let prev = current.prev();
-    assert_eq!(prev.index(), 12);
+    assert_eq!(prev.index(), NUM_OF_TOPICS - 1);
 }
 
 #[test]
@@ -300,4 +302,17 @@ fn embedded_toml_banks_parse_and_cover_all_entries() {
         seen_questions.len()
     );
     assert!(saw_two_rocks, "Expected Two Rocks coastal step rule in air_law.toml");
+}
+
+#[test]
+fn pnr_etp_bounds_and_instrument_are_valid() {
+    for _ in 0..100 {
+        let p = Scenario::generate(Topic::PnrEtp);
+        assert!(p.answer >= 20 && p.answer <= 300, "Unexpected PNR/ETP NM: {}", p.answer);
+        assert_eq!(p.tolerance, 1);
+    }
+
+    let plot = instruments::render_pnr_etp(120, 180, true);
+    assert_eq!(plot.len(), 4);
+    assert!(plot[0].contains("[ETP]") && plot[0].contains("120kt") && plot[0].contains("180kt"));
 }
