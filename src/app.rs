@@ -22,6 +22,8 @@ pub enum KeypadAction {
     RevealHint,
 }
 
+pub const NUM_OF_TOPICS: usize = 16;
+
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub enum Topic {
     OneInSixty,
@@ -39,6 +41,7 @@ pub enum Topic {
     AirLaw,
     PnrEtp,
     Loading,
+    Holds,
 }
 
 impl std::fmt::Display for Topic {
@@ -48,7 +51,7 @@ impl std::fmt::Display for Topic {
 }
 
 impl Topic {
-    pub const ALL: [Topic; 15] = [
+    pub const ALL: [Topic; NUM_OF_TOPICS] = [
         Topic::OneInSixty,
         Topic::Crosswind,
         Topic::DensityAlt,
@@ -64,6 +67,7 @@ impl Topic {
         Topic::AirLaw,
         Topic::PnrEtp,
         Topic::Loading,
+        Topic::Holds,
     ];
 
     pub fn label(&self) -> &'static str {
@@ -83,6 +87,7 @@ impl Topic {
             Topic::AirLaw => "Air Law",
             Topic::PnrEtp => "PNR/ETP",
             Topic::Loading => "W & B",
+            Topic::Holds => "Holds",
         }
     }
 

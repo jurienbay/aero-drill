@@ -212,3 +212,30 @@ pub fn render_cg_beam(fwd_arm: i32, aft_arm: i32, weight_kg: i32, move_aft: bool
         "  RULE  : ΔCG / ΔArm = Wt / Gross Wt".to_string(),
     ]
 }
+
+pub fn render_hold_racetrack(inbound_trk: i32, hdg: i32, right_turns: bool) -> Vec<String> {
+    if right_turns {
+        vec![
+            format!("     ╭── OUTBOUND ──╮  (R-Turn)"),
+            format!("     │              ▼"),
+            format!("  (◎)◀── INB {:03}° ──╯  HDG {:03}°", inbound_trk, hdg),
+            "  RULE: 70° Teardrop | 110° Parallel".to_string(),
+        ]
+    } else {
+        vec![
+            format!("  (◎)◀── INB {:03}° ──╮  HDG {:03}°", inbound_trk, hdg),
+            format!("     │              ▲"),
+            format!("     ╰── OUTBOUND ──╯  (L-Turn)"),
+            "  RULE: 70° Teardrop | 110° Parallel".to_string(),
+        ]
+    }
+}
+
+pub fn render_rate1_bank(tas: i32, bank_deg: i32) -> Vec<String> {
+    vec![
+        "       _.-'''''-._  (3°/sec)".to_string(),
+        format!("     .'  \\  {:>2}°  /  `.", bank_deg),
+        format!("    │   TAS {:>3} kt    │", tas),
+        "    RULE: (TAS ÷ 10) + 7".to_string(),
+    ]
+}

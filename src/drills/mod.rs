@@ -11,6 +11,7 @@ pub mod one_in_sixty;
 pub mod tas;
 pub mod tod;
 pub mod tsd;
+pub mod holds;
 pub mod loading;
 pub mod pnr_etp;
 
@@ -44,6 +45,7 @@ impl Scenario {
             Topic::AirLaw => air_law::generate(),
             Topic::PnrEtp => pnr_etp::generate(),
             Topic::Loading => loading::generate(),
+            Topic::Holds => holds::generate(),
         }
     }
 }

@@ -1,9 +1,7 @@
-use aero_drill::app::{App, KeypadAction, Topic};
+use aero_drill::app::{App, KeypadAction, Topic, NUM_OF_TOPICS};
 use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
-
-const NUM_OF_TOPICS: usize = 15;
 
 fn all_topics() -> [Topic; NUM_OF_TOPICS] {
     Topic::ALL
@@ -329,4 +327,38 @@ fn loading_bounds_and_instrument_are_valid() {
     assert_eq!(beam.len(), 4);
     assert!(beam[0].contains("1000") && beam[0].contains("2600"));
     assert!(beam[2].contains("80 kg") && beam[2].contains("AFT"));
+}
+
+#[test]
+fn holds_bounds_and_instruments_are_valid() {
+    let mut saw_entry = false;
+    let mut saw_bank = false;
+
+    for _ in 0..150 {
+        let h = Scenario::generate(Topic::Holds);
+        if h.tolerance == 0 {
+            // Holding entry code: 1 = Direct, 2 = Teardrop, 3 = Parallel
+            assert!(h.answer >= 1 && h.answer <= 3, "Unexpected hold entry code: {}", h.answer);
+            saw_entry = true;
+        } else {
+            // Rate-1 bank angle: TAS 90..=220 kt -> (TAS / 10) + 7 = 16..=29 deg
+            assert_eq!(h.tolerance, 1);
+            assert!(h.answer >= 16 && h.answer <= 29, "Unexpected Rate-1 bank angle: {}", h.answer);
+            saw_bank = true;
+        }
+    }
+
+    assert!(saw_entry && saw_bank, "Expected both hold entry and Rate-1 bank scenarios");
+
+    let right_hold = instruments::render_hold_racetrack(180, 270, true);
+    assert_eq!(right_hold.len(), 4);
+    assert!(right_hold[0].contains("R-Turn") && right_hold[2].contains("180°"));
+
+    let left_hold = instruments::render_hold_racetrack(90, 45, false);
+    assert_eq!(left_hold.len(), 4);
+    assert!(left_hold[2].contains("L-Turn") && left_hold[0].contains("090°"));
+
+    let bank_gauge = instruments::render_rate1_bank(130, 20);
+    assert_eq!(bank_gauge.len(), 4);
+    assert!(bank_gauge[1].contains("20°") && bank_gauge[2].contains("130 kt"));
 }
