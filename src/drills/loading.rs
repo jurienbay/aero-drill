@@ -24,13 +24,16 @@ pub fn generate() -> Scenario {
     if rng.random_bool(0.5) {
         // 1. Calculate CG Shift (mm) when moving cargo/passenger weight
         let cargo_kg = rng.random_range(2..=12) * 10; // 20..=120 kg
-        // ΔCG = (cargo_kg * arm_diff) / gross_kg
+                                                      // ΔCG = (cargo_kg * arm_diff) / gross_kg
         let delta_cg = (cargo_kg * arm_diff) / gross_kg;
 
         Scenario {
             prompt_lines: vec![
                 format!("Aircraft     : {} (AUW {} kg)", aircraft, gross_kg),
-                format!("Shift Action : Move {} kg {} (STA {} → {})", cargo_kg, dir_label, from_sta, to_sta),
+                format!(
+                    "Shift Action : Move {} kg {} (STA {} → {})",
+                    cargo_kg, dir_label, from_sta, to_sta
+                ),
                 format!("Arm Change   : {} mm", arm_diff),
                 "Formula      : ΔCG = (Weight × ΔArm) ÷ Gross Wt".into(),
             ],
@@ -53,7 +56,10 @@ pub fn generate() -> Scenario {
             prompt_lines: vec![
                 format!("Aircraft     : {} (AUW {} kg)", aircraft, gross_kg),
                 format!("Target Shift : Move CG {} mm {}", target_cg, dir_label),
-                format!("Stations     : STA {} → STA {} (ΔArm {} mm)", from_sta, to_sta, arm_diff),
+                format!(
+                    "Stations     : STA {} → STA {} (ΔArm {} mm)",
+                    from_sta, to_sta, arm_diff
+                ),
                 "Formula      : Weight = (Gross Wt × ΔCG) ÷ ΔArm".into(),
             ],
             instrument_title: " CFPA Weight & Balance ",

@@ -23,8 +23,8 @@ struct AirLawRule {
 
 static AIR_LAW_RULES: LazyLock<Vec<AirLawRule>> = LazyLock::new(|| {
     let raw = include_str!("../../data/air_law.toml");
-    let bank: AirLawBank = toml::from_str(raw)
-        .unwrap_or_else(|e| panic!("Invalid data/air_law.toml: {e}"));
+    let bank: AirLawBank =
+        toml::from_str(raw).unwrap_or_else(|e| panic!("Invalid data/air_law.toml: {e}"));
     bank.rules
 });
 

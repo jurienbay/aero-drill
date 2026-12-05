@@ -249,12 +249,27 @@ fn draw_widescreen(f: &mut Frame, app: &mut App) {
         "MODE: SINGLE TOPIC [M]"
     };
 
-    let tabs = Tabs::new(Topic::titles())
+    const PAGE_SIZE: usize = 8;
+    let active_idx = app.topic.index();
+    let page = active_idx / PAGE_SIZE;
+    let total_pages = Topic::ALL.len().div_ceil(PAGE_SIZE);
+    let start = page * PAGE_SIZE;
+    let end = (start + PAGE_SIZE).min(Topic::ALL.len());
+
+    let page_titles: Vec<String> = Topic::ALL[start..end]
+        .iter()
+        .map(|t| t.to_string())
+        .collect();
+
+    let tabs = Tabs::new(page_titles)
         .block(Block::default().borders(Borders::ALL).title(format!(
-            " AERO-DRILL | Streak: {} | {} | [TAB/←/→] Nav | [ESC] Quit ",
-            app.streak, mode_tag
+            " AERO-DRILL | Streak: {} | {} | Page {}/{} | [TAB/←/→] Nav ",
+            app.streak,
+            mode_tag,
+            page + 1,
+            total_pages
         )))
-        .select(app.topic.index())
+        .select(active_idx - start)
         .highlight_style(
             Style::default()
                 .fg(if app.mix_mode {

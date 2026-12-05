@@ -23,8 +23,8 @@ struct CloudEntry {
 
 static CLOUD_TYPES: LazyLock<Vec<CloudEntry>> = LazyLock::new(|| {
     let raw = include_str!("../../data/cloud_types.toml");
-    let bank: CloudBank = toml::from_str(raw)
-        .unwrap_or_else(|e| panic!("Invalid data/cloud_types.toml: {e}"));
+    let bank: CloudBank =
+        toml::from_str(raw).unwrap_or_else(|e| panic!("Invalid data/cloud_types.toml: {e}"));
     bank.clouds
 });
 

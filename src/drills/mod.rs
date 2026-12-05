@@ -6,14 +6,14 @@ pub mod density_alt;
 pub mod drift;
 pub mod fuel;
 pub mod glide;
+pub mod holds;
+pub mod loading;
 pub mod metar;
 pub mod one_in_sixty;
+pub mod pnr_etp;
 pub mod tas;
 pub mod tod;
 pub mod tsd;
-pub mod holds;
-pub mod loading;
-pub mod pnr_etp;
 
 use crate::app::Topic;
 

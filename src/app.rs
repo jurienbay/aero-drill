@@ -17,12 +17,15 @@ pub enum KeypadAction {
     Enter,
     PrevTopic,
     NextTopic,
+    PrevPage,
+    NextPage,
     ToggleMix,
     ToggleStudy,
     RevealHint,
 }
 
 pub const NUM_OF_TOPICS: usize = 16;
+pub const PAGE_SIZE: usize = 8;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub enum Topic {
@@ -114,6 +117,18 @@ impl Topic {
     pub fn random() -> Self {
         let mut rng = rand::rng();
         Self::ALL[rng.random_range(0..Self::ALL.len())]
+    }
+
+    pub fn next_page(&self) -> Self {
+        let total_pages = Self::ALL.len().div_ceil(PAGE_SIZE);
+        let next_p = ((self.index() / PAGE_SIZE) + 1) % total_pages;
+        Self::ALL[next_p * PAGE_SIZE]
+    }
+
+    pub fn prev_page(&self) -> Self {
+        let total_pages = Self::ALL.len().div_ceil(PAGE_SIZE);
+        let prev_p = ((self.index() / PAGE_SIZE) + total_pages - 1) % total_pages;
+        Self::ALL[prev_p * PAGE_SIZE]
     }
 }
 
@@ -303,6 +318,14 @@ impl App {
             KeypadAction::ToggleMix => self.toggle_mix_mode(),
             KeypadAction::ToggleStudy => self.toggle_study_mode(),
             KeypadAction::RevealHint => self.reveal_flashcard(),
+            KeypadAction::PrevPage => {
+                let prev = self.topic.prev_page();
+                self.switch_topic(prev);
+            }
+            KeypadAction::NextPage => {
+                let next = self.topic.next_page();
+                self.switch_topic(next);
+            }
             _ => {}
         }
     }

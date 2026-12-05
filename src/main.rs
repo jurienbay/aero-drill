@@ -35,6 +35,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     KeyCode::Esc => break,
                     KeyCode::Tab | KeyCode::Right => app.handle_action(KeypadAction::NextTopic),
                     KeyCode::BackTab | KeyCode::Left => app.handle_action(KeypadAction::PrevTopic),
+                    KeyCode::PageUp => app.handle_action(KeypadAction::PrevPage),
+                    KeyCode::PageDown => app.handle_action(KeypadAction::NextPage),
                     KeyCode::Char('m') | KeyCode::Char('M') => {
                         app.handle_action(KeypadAction::ToggleMix)
                     }
@@ -85,6 +87,8 @@ fn main() -> std::io::Result<()> {
             let mut app = app.borrow_mut();
             match key_event.code {
                 KeyCode::Tab | KeyCode::Right => app.handle_action(KeypadAction::NextTopic),
+                KeyCode::PageUp => app.handle_action(KeypadAction::PrevPage),
+                KeyCode::PageDown => app.handle_action(KeypadAction::NextPage),
                 KeyCode::Left => app.handle_action(KeypadAction::PrevTopic),
                 KeyCode::Char('m') | KeyCode::Char('M') => {
                     app.handle_action(KeypadAction::ToggleMix)
@@ -138,16 +142,17 @@ fn main() -> std::io::Result<()> {
                 return;
             }
 
-            // 3. Widescreen Row 2: Tab labels row -> Jump directly to clicked tab
+            // 3. Widescreen Row 2: Paginated Tab Bar -> Jump directly to clicked tab on current page
             if row == 2 && col >= 2 {
-                let titles = Topic::titles();
+                const PAGE_SIZE: usize = 8;
+                let start = (app.topic.index() / PAGE_SIZE) * PAGE_SIZE;
+                let end = (start + PAGE_SIZE).min(Topic::ALL.len());
+
                 let mut cursor_x: u16 = 2; // 1 for outer margin + 1 for left border
-                for (idx, title) in titles.iter().enumerate() {
-                    let width = title.chars().count() as u16;
+                for topic in &Topic::ALL[start..end] {
+                    let width = topic.to_string().chars().count() as u16;
                     if col >= cursor_x && col < cursor_x + width {
-                        if let Some(selected) = Topic::from_index(idx) {
-                            app.switch_topic(selected);
-                        }
+                        app.switch_topic(*topic);
                         return;
                     }
                     // +1 for the "|" divider between tabs in ratatui Tabs widget

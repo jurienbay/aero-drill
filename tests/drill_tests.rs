@@ -362,3 +362,15 @@ fn holds_bounds_and_instruments_are_valid() {
     assert_eq!(bank_gauge.len(), 4);
     assert!(bank_gauge[1].contains("20°") && bank_gauge[2].contains("130 kt"));
 }
+
+#[test]
+fn page_navigation_flips_between_tab_pages() {
+    let mut app = App::new();
+    assert_eq!(app.topic, Topic::OneInSixty); // Page 1 (index 0)
+
+    app.handle_action(KeypadAction::NextPage);
+    assert_eq!(app.topic, Topic::Drift); // Page 2 (index 8)
+
+    app.handle_action(KeypadAction::PrevPage);
+    assert_eq!(app.topic, Topic::OneInSixty); // Back to Page 1 (index 0)
+}

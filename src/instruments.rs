@@ -192,7 +192,10 @@ pub fn render_air_law_card(reg: &str, tag: &str) -> Vec<String> {
 pub fn render_pnr_etp(gs_out: i32, gs_home: i32, is_etp: bool) -> Vec<String> {
     let marker = if is_etp { "[ETP]" } else { "[PNR]" };
     vec![
-        format!("  [DEP] ◀── {}kt ── {} ── {}kt ──▶ [DEST]", gs_home, marker, gs_out),
+        format!(
+            "  [DEP] ◀── {}kt ── {} ── {}kt ──▶ [DEST]",
+            gs_home, marker, gs_out
+        ),
         "    │                 ▲                 │".to_string(),
         format!("    └─── Turn Back ───┴─── Continue ────┘"),
         if is_etp {
@@ -204,11 +207,19 @@ pub fn render_pnr_etp(gs_out: i32, gs_home: i32, is_etp: bool) -> Vec<String> {
 }
 
 pub fn render_cg_beam(fwd_arm: i32, aft_arm: i32, weight_kg: i32, move_aft: bool) -> Vec<String> {
-    let arrow = if move_aft { "───▶" } else { "◀───" };
+    let arrow = if move_aft {
+        "───▶"
+    } else {
+        "◀───"
+    };
     vec![
         format!("  DATUM ── [STA {}] {} [STA {}]", fwd_arm, arrow, aft_arm),
         "               ▲  CG Envelope".to_string(),
-        format!("  SHIFT : {:>3} kg ({})", weight_kg, if move_aft { "AFT" } else { "FWD" }),
+        format!(
+            "  SHIFT : {:>3} kg ({})",
+            weight_kg,
+            if move_aft { "AFT" } else { "FWD" }
+        ),
         "  RULE  : ΔCG / ΔArm = Wt / Gross Wt".to_string(),
     ]
 }

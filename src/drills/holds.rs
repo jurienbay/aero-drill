@@ -57,7 +57,10 @@ pub fn generate() -> Scenario {
         Scenario {
             prompt_lines: vec![
                 format!("Hold Fix    : {} ({} Turns)", fix, turn_dir),
-                format!("Inbound Trk : {:03}° M (Out {:03}° M)", inbound_trk, outbound_trk),
+                format!(
+                    "Inbound Trk : {:03}° M (Out {:03}° M)",
+                    inbound_trk, outbound_trk
+                ),
                 format!("Aircraft Hdg: {:03}° M (Tracking to Fix)", hdg),
                 "Code        : 1=Direct  2=Teardrop  3=Parallel".into(),
             ],
