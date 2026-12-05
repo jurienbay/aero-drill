@@ -187,3 +187,123 @@ tag = "YPJT DEP"
 question = "Mandatory YPJT Westbound VFR Departure Altitude (ft):"
 answer = 1000
 explanation = "CASA Stay OnTrack: VFR aircraft departing Jandakot westbound into Class G track at 1,000 ft"
+
+[[rules]]
+category = "Part 135 Aeroplane Scope"
+authority = "CASR 135.005"
+clue_1 = "Operation   : Australian Air Transport (Charter/Scheduled)"
+clue_2 = "MTOW Limit  : Maximum 8,618 kg"
+tag = "MAX 9 PAX"
+question = "Max Operational Passenger Seats under CASR Part 135:"
+answer = 9
+explanation = "CASR Part 135 applies to air transport aeroplanes with max 9 passenger seats and MTOW <= 8,618 kg"
+
+[[rules]]
+category = "Part 135 MTOW Limit"
+authority = "CASR 135.005"
+clue_1 = "Operation   : Smaller Aeroplane Air Transport"
+clue_2 = "Seat Limit  : Maximum 9 operational passenger seats"
+tag = "MTOW 8618KG"
+question = "Maximum Take-Off Weight (MTOW) for CASR Part 135 (kg):"
+answer = 8618
+explanation = "CASR Part 135 covers smaller aeroplanes up to 8,618 kg MTOW (19,000 lb)"
+
+[[rules]]
+category = "Part 135 Variable Reserve"
+authority = "Part 135 MOS Ch. 7"
+clue_1 = "Aircraft    : Piston Aeroplane (Commercial Air Transport)"
+clue_2 = "Fuel Rule   : Contingency / variable reserve percentage"
+tag = "10% VAR FUEL"
+question = "Mandatory Variable Fuel Reserve (% of Trip Fuel):"
+answer = 10
+explanation = "Part 135 MOS: Piston aeroplanes require 10% of trip fuel as variable contingency reserve (5% for turbine)"
+
+[[rules]]
+category = "Part 135 Final Reserve (VFR Day)"
+authority = "Part 135 MOS Ch. 7"
+clue_1 = "Aircraft    : Piston Aeroplane (VFR Day Air Transport)"
+clue_2 = "Condition   : Undamaged aeroplane at destination/alternate"
+tag = "30 MIN RESV"
+question = "Part 135 VFR Day Piston Final Reserve Fuel (minutes):"
+answer = 30
+explanation = "Part 135 MOS: 30 min fixed final reserve at holding speed 1,500 ft above aerodrome (45 min for VFR night / IFR)"
+
+[[rules]]
+category = "Part 135 Final Reserve (Night/IFR)"
+authority = "Part 135 MOS Ch. 7"
+clue_1 = "Aircraft    : Piston Aeroplane (VFR Night or IFR)"
+clue_2 = "Operation   : Commercial Air Transport"
+tag = "45 MIN RESV"
+question = "Part 135 VFR Night / IFR Piston Final Reserve (minutes):"
+answer = 45
+explanation = "Part 135 MOS: 45 min fixed final reserve required for VFR night and all IFR air transport flights"
+
+[[rules]]
+category = "VFR Alternate Ceiling Minima"
+authority = "Part 91 MOS Ch. 8"
+clue_1 = "Planning    : Destination TAF/Forecast Weather"
+clue_2 = "Requirement : Alternate required if ceiling below minima"
+tag = "ALT 1500FT"
+question = "Standard VFR Alternate Cloud Ceiling Minima (ft AGL):"
+answer = 1500
+explanation = "Part 91 MOS: An alternate aerodrome is required for VFR if destination ceiling is below 1,500 ft (or vis < 8 km)"
+
+[[rules]]
+category = "VFR Alternate Visibility Minima"
+authority = "Part 91 MOS Ch. 8"
+clue_1 = "Planning    : Destination TAF/Forecast Weather"
+clue_2 = "Ceiling     : At or above 1,500 ft AGL"
+tag = "ALT 8000M"
+question = "Standard VFR Alternate Visibility Minima (metres):"
+answer = 8000
+explanation = "Part 91 MOS: An alternate is required for VFR if forecast visibility is less than 8 km (8,000 m)"
+
+[[rules]]
+category = "Weather Holding Buffer"
+authority = "CASR 135.190"
+clue_1 = "Scenario    : Destination forecast below alternate minima"
+clue_2 = "Option      : Hold instead of carrying alternate fuel"
+tag = "HOLD +30MIN"
+question = "Holding Fuel Margin Past Forecast Improvement (minutes):"
+answer = 30
+explanation = "CASR 135.190: Must carry fuel to hold until 30 minutes after visibility and ceiling are forecast to exceed landing minima"
+
+[[rules]]
+category = "Cumulative Flight Time (28 Days)"
+authority = "CAO 48.1 Clause 5"
+clue_1 = "Fatigue Rule: Commercial Flight Crew Limit"
+clue_2 = "Period      : Any consecutive 28-day period"
+tag = "MAX 100HRS"
+question = "Maximum Cumulative Flight Time in 28 Consecutive Days (hrs):"
+answer = 100
+explanation = "CAO 48.1: Commercial flight crew must not exceed 100 flying hours in any consecutive 28-day period"
+
+[[rules]]
+category = "Cumulative Flight Time (365 Days)"
+authority = "CAO 48.1 Clause 5"
+clue_1 = "Fatigue Rule: Commercial Flight Crew Limit"
+clue_2 = "Period      : Any consecutive 365-day period"
+tag = "MAX 1000HRS"
+question = "Maximum Cumulative Flight Time in 365 Consecutive Days (hrs):"
+answer = 1000
+explanation = "CAO 48.1: Commercial flight crew must not exceed 1,000 flying hours in any consecutive 365-day period"
+
+[[rules]]
+category = "Recency (Passenger Carrying)"
+authority = "CASR 61.395"
+clue_1 = "Privilege   : Carrying passengers by day or night"
+clue_2 = "Requirement : 3 take-offs and landings within period"
+tag = "90 DAY REC"
+question = "Passenger-Carrying Take-Off & Landing Recency Window (days):"
+answer = 90
+explanation = "CASR 61.395: Must complete 3 take-offs and landings in the same aircraft type/class within the preceding 90 days"
+
+[[rules]]
+category = "Medical Certificate (CPL < 40)"
+authority = "CASR 67.205"
+clue_1 = "Licence     : Commercial Pilot Licence (CPL) / ATPL"
+clue_2 = "Holder Age  : Under 40 years old (Single-Pilot Air Transport)"
+tag = "CLASS 1 MED"
+question = "Class 1 Medical Validity Period for CPL Under Age 40 (months):"
+answer = 12
+explanation = "CASR Part 67: A Class 1 Medical Certificate is valid for 12 months (1 year)"

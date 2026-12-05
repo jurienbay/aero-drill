@@ -283,7 +283,7 @@ fn embedded_toml_banks_parse_and_cover_all_entries() {
     // 2. Verify data/air_law.toml parses cleanly and includes Perth / Two Rocks rules
     let mut seen_questions = HashSet::new();
     let mut saw_two_rocks = false;
-    for _ in 0..300 {
+    for _ in 0..500 {
         let s = Scenario::generate(Topic::AirLaw);
         assert!(s.answer > 0);
         assert_eq!(s.tolerance, 0);
@@ -295,8 +295,8 @@ fn embedded_toml_banks_parse_and_cover_all_entries() {
         seen_questions.insert(s.question);
     }
     assert!(
-        seen_questions.len() >= 15,
-        "Expected all 19 Air Law rules to load, only saw {}",
+        seen_questions.len() >= 25,
+        "Expected all 31 Air Law + CPL rules to load, only saw {}",
         seen_questions.len()
     );
     assert!(saw_two_rocks, "Expected Two Rocks coastal step rule in air_law.toml");
