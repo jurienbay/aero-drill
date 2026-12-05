@@ -36,6 +36,12 @@
       touch-action: manipulation;
     }
 
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     @media (max-width: 600px) {
       html, body {
         font-size: 12px;
@@ -43,7 +49,7 @@
     }
 
     pre, #grid {
-      margin: 0 !important;
+      margin: 0 auto !important;
       padding: 0 !important;
       width: 100vw !important;
       max-width: 100vw !important;
@@ -126,6 +132,26 @@
   </div>
 
   <script>
+    function fitGridToScreen() {
+      const grid = document.getElementById("grid") || document.querySelector("pre");
+      if (!grid) return;
+      grid.style.transformOrigin = "top left";
+      grid.style.left = "4px";
+      grid.style.margin = "0";
+      const targetWidth = window.innerWidth - 8;
+      const rawWidth = grid.scrollWidth || grid.getBoundingClientRect().width;
+      if (rawWidth > 0) {
+        const scale = targetWidth / rawWidth;
+        grid.style.transform = `scaleX(${scale})`;
+      }
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(fitGridToScreen, 100);
+      setTimeout(fitGridToScreen, 500);
+    });
+    window.addEventListener("resize", fitGridToScreen);
+
     function sendKey(key) {
       const grid = document.querySelector("div:not(#mobile-keypad)");
       if (grid) grid.focus();
