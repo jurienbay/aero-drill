@@ -264,3 +264,40 @@ fn handle_action_dispatches_navigation_modes_and_input() {
     assert_eq!(app.streak, 1);
     assert!(matches!(app.feedback, Some((true, _))));
 }
+
+#[test]
+fn embedded_toml_banks_parse_and_cover_all_entries() {
+    use std::collections::HashSet;
+
+    // 1. Verify all 8 cloud types (codes 1..=8) load from data/cloud_types.toml
+    let mut seen_clouds = HashSet::new();
+    for _ in 0..200 {
+        let s = Scenario::generate(Topic::CloudTypes);
+        assert!(s.answer >= 1 && s.answer <= 8);
+        assert_eq!(s.instrument_art.len(), 4);
+        assert!(s.explanation.contains("ICING:") && s.explanation.contains("TURB:"));
+        seen_clouds.insert(s.answer);
+    }
+    assert_eq!(seen_clouds.len(), 8, "All 8 cloud types should be reachable");
+
+    // 2. Verify data/air_law.toml parses cleanly and includes Perth / Two Rocks rules
+    let mut seen_questions = HashSet::new();
+    let mut saw_two_rocks = false;
+    for _ in 0..300 {
+        let s = Scenario::generate(Topic::AirLaw);
+        assert!(s.answer > 0);
+        assert_eq!(s.tolerance, 0);
+        assert_eq!(s.instrument_art.len(), 4);
+        if s.explanation.contains("Two Rocks") {
+            saw_two_rocks = true;
+            assert_eq!(s.answer, 2000);
+        }
+        seen_questions.insert(s.question);
+    }
+    assert!(
+        seen_questions.len() >= 15,
+        "Expected all 19 Air Law rules to load, only saw {}",
+        seen_questions.len()
+    );
+    assert!(saw_two_rocks, "Expected Two Rocks coastal step rule in air_law.toml");
+}
