@@ -182,7 +182,9 @@ fn main() -> std::io::Result<()> {
                             5 => Topic::Tsd,
                             6 => Topic::Tas,
                             7 => Topic::CloudBase,
-                            _ => Topic::Drift,
+                            8 => Topic::Drift,
+                            9 => Topic::CloudTypes,
+                            _ => Topic::Metar,
                         };
                         app.switch_topic(selected);
                         return;

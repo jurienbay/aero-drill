@@ -214,3 +214,12 @@ pub fn render_cloud_type(code: i32) -> Vec<String> {
         ],
     }
 }
+
+pub fn render_metar_tape(station: &str, wind: &str, vis: &str, wx: &str) -> Vec<String> {
+    vec![
+        format!("  [ATIS / AWIS : {}]", station),
+        format!("  WIND : {:<10} VIS: {}", wind, vis),
+        format!("  SKY  : {}", wx),
+        "  RULE : 100ft/unit | CAVOK=10km+".to_string(),
+    ]
+}

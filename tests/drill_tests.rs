@@ -3,7 +3,7 @@ use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
 
-fn all_topics() -> [Topic; 9] {
+fn all_topics() -> [Topic; 11] {
     [
         Topic::OneInSixty,
         Topic::Crosswind,
@@ -14,6 +14,8 @@ fn all_topics() -> [Topic; 9] {
         Topic::Tas,
         Topic::CloudBase,
         Topic::Drift,
+        Topic::CloudTypes,
+        Topic::Metar,
     ]
 }
 
@@ -75,15 +77,15 @@ fn tod_fuel_tsd_tas_cloudbase_bounds_are_positive() {
 #[test]
 fn topic_navigation_cycles_cleanly_forward_and_backward() {
     let mut current = Topic::OneInSixty;
-    for expected_idx in 0..9 {
+    for expected_idx in 0..11 {
         assert_eq!(current.index(), expected_idx);
         current = current.next();
     }
     assert_eq!(current.index(), 0, "Should wrap back to OneInSixty");
 
-    // Step backward from 0 -> 8 (Drift)
+    // Step backward from 0 -> 10 (Metar)
     let prev = current.prev();
-    assert_eq!(prev.index(), 8);
+    assert_eq!(prev.index(), 10);
 }
 
 #[test]
@@ -145,4 +147,69 @@ fn ascii_instruments_render_expected_lines() {
     assert_eq!(vnav.len(), 4);
     assert!(vnav[0].contains("10000"));
     assert!(vnav[3].contains("2000"));
+}
+
+#[test]
+fn cloud_types_and_metar_bounds_are_valid() {
+    for _ in 0..100 {
+        let ct = Scenario::generate(Topic::CloudTypes);
+        assert!(ct.answer >= 1 && ct.answer <= 8, "Unexpected cloud code: {}", ct.answer);
+        assert_eq!(ct.tolerance, 0);
+
+        let metar = Scenario::generate(Topic::Metar);
+        assert!(metar.answer >= 2 && metar.answer <= 6000, "Unexpected METAR value: {}", metar.answer);
+        assert_eq!(metar.tolerance, 0);
+    }
+}
+
+#[test]
+fn study_mode_prevents_timer_expiration() {
+    let mut app = App::new();
+    app.streak = 4;
+
+    // First tick initializes `started = true`
+    app.tick();
+    assert!(app.started);
+    assert!(app.feedback.is_none());
+
+    // Enable Study Mode and force `question_started` past the time limit
+    app.toggle_study_mode();
+    assert!(app.study_mode);
+    app.question_started -= Duration::from_secs(60);
+
+    app.tick();
+    assert!(app.feedback.is_none(), "Study mode should not expire");
+    assert_eq!(app.streak, 4, "Streak should remain intact in study mode");
+
+    // Disable Study Mode -> next tick should expire the overdue clock
+    app.toggle_study_mode();
+    assert!(!app.study_mode);
+    app.question_started -= Duration::from_secs(60);
+
+    app.tick();
+    assert!(matches!(app.feedback, Some((false, _))));
+    assert_eq!(app.streak, 0);
+}
+
+#[test]
+fn reveal_flashcard_shows_explanation_without_penalizing_streak() {
+    let mut app = App::new();
+    app.switch_topic(Topic::CloudTypes);
+    app.streak = 3;
+
+    app.reveal_flashcard();
+    assert_eq!(app.streak, 3, "Revealing flashcard should not reset streak");
+
+    match &app.feedback {
+        Some((true, msg)) => {
+            assert!(msg.starts_with("FLASHCARD:"));
+            assert!(msg.contains(&app.scenario.explanation));
+        }
+        other => panic!("Expected positive flashcard feedback, got {:?}", other),
+    }
+
+    // Calling reveal_flashcard again while feedback is already shown should be a no-op
+    let first_msg = app.feedback.clone();
+    app.reveal_flashcard();
+    assert_eq!(app.feedback, first_msg);
 }
