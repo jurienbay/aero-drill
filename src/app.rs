@@ -33,20 +33,22 @@ pub enum Topic {
     Tas,
     CloudBase,
     Drift,
+    CloudTypes,
 }
 
 impl Topic {
     pub fn titles() -> Vec<&'static str> {
         vec![
             " [0] 1-in-60 ",
-            " [1] Crosswind ",
+            " [1] X-Wind ",
             " [2] Density Alt ",
             " [3] 3:1 TOD ",
             " [4] Fuel ",
             " [5] ETA / TSD ",
             " [6] TAS ",
-            " [7] Cloud ",
+            " [7] Base ",
             " [8] Drift ",
+            " [9] Cloud ",
         ]
     }
 
@@ -61,6 +63,7 @@ impl Topic {
             Topic::Tas => 6,
             Topic::CloudBase => 7,
             Topic::Drift => 8,
+            Topic::CloudTypes => 9,
         }
     }
 
@@ -74,13 +77,14 @@ impl Topic {
             Topic::Tsd => Topic::Tas,
             Topic::Tas => Topic::CloudBase,
             Topic::CloudBase => Topic::Drift,
-            Topic::Drift => Topic::OneInSixty,
+            Topic::Drift => Topic::CloudTypes,
+            Topic::CloudTypes => Topic::OneInSixty,
         }
     }
 
     pub fn prev(&self) -> Self {
         match self {
-            Topic::OneInSixty => Topic::Drift,
+            Topic::OneInSixty => Topic::CloudTypes,
             Topic::Crosswind => Topic::OneInSixty,
             Topic::DensityAlt => Topic::Crosswind,
             Topic::Tod => Topic::DensityAlt,
@@ -89,12 +93,13 @@ impl Topic {
             Topic::Tas => Topic::Tsd,
             Topic::CloudBase => Topic::Tas,
             Topic::Drift => Topic::CloudBase,
+            Topic::CloudTypes => Topic::Drift,
         }
     }
 
     pub fn random() -> Self {
         let mut rng = rand::rng();
-        match rng.random_range(0..9) {
+        match rng.random_range(0..10) {
             0 => Topic::OneInSixty,
             1 => Topic::Crosswind,
             2 => Topic::DensityAlt,
@@ -103,7 +108,8 @@ impl Topic {
             5 => Topic::Tsd,
             6 => Topic::Tas,
             7 => Topic::CloudBase,
-            _ => Topic::Drift,
+            8 => Topic::Drift,
+            _ => Topic::CloudTypes,
         }
     }
 }
@@ -115,6 +121,7 @@ pub struct App {
     pub feedback: Option<(bool, String)>,
     pub streak: u32,
     pub mix_mode: bool,
+    pub study_mode: bool,
     pub started: bool,
     pub question_started: Instant,
     pub time_limit: Duration,
@@ -132,6 +139,7 @@ impl App {
             feedback: None,
             streak: 0,
             mix_mode: false,
+            study_mode: false,
             started: false,
             question_started: Instant::now(),
             time_limit: Duration::from_secs(18),
@@ -198,10 +206,27 @@ impl App {
         (total - elapsed).max(0.0)
     }
 
+    pub fn toggle_study_mode(&mut self) {
+        self.study_mode = !self.study_mode;
+        self.question_started = Instant::now();
+    }
+
+    pub fn reveal_flashcard(&mut self) {
+        if self.feedback.is_none() {
+            self.feedback = Some((
+                true,
+                format!("FLASHCARD: {} | Press [Enter] for next", self.scenario.explanation),
+            ));
+        }
+    }
+
     pub fn tick(&mut self) {
         if !self.started {
             self.started = true;
             self.question_started = Instant::now();
+            return;
+        }
+        if self.study_mode {
             return;
         }
         if self.feedback.is_none() && self.question_started.elapsed() >= self.time_limit {

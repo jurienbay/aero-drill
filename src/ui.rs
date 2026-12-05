@@ -158,20 +158,37 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
     );
 
     // 2. Flight Data (Full width, 4 data lines + 2 border lines = 6 rows)
-    let data_lines: Vec<Line> = app
-        .scenario
-        .prompt_lines
-        .iter()
-        .map(|l| Line::from(Span::styled(l, Style::default().fg(Color::Green))))
-        .collect();
-    f.render_widget(
-        Paragraph::new(data_lines).block(
-            Block::default()
-                .borders(Borders::ALL)
-                .title(" Flight Data "),
-        ),
-        chunks[2],
-    );
+    if app.topic == Topic::CloudTypes {
+        let art_lines: Vec<Line> = app
+            .scenario
+            .instrument_art
+            .iter()
+            .map(|l| Line::from(Span::styled(l, Style::default().fg(Color::Yellow))))
+            .collect();
+        f.render_widget(
+            Paragraph::new(art_lines).block(
+                Block::default()
+                    .borders(Borders::ALL)
+                    .title(" 1:Ci 2:Cs 3:As 4:Ac 5:Cu 6:Sc 7:St 8:Cb "),
+            ),
+            chunks[2],
+        );
+    } else {
+        let data_lines: Vec<Line> = app
+            .scenario
+            .prompt_lines
+            .iter()
+            .map(|l| Line::from(Span::styled(l, Style::default().fg(Color::Green))))
+            .collect();
+        f.render_widget(
+            Paragraph::new(data_lines).block(
+                Block::default()
+                    .borders(Borders::ALL)
+                    .title(" Flight Data "),
+            ),
+            chunks[2],
+        );
+    }
 
     // 3. Visible Input (Line 1) + Wrapped Question (Lines 2-3)
     let q_and_a = vec![
@@ -187,13 +204,11 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
         )),
     ];
     f.render_widget(
-        Paragraph::new(q_and_a)
-            .wrap(Wrap { trim: true })
-            .block(
-                Block::default()
-                    .borders(Borders::ALL)
-                    .title(format!(" Pilot Entry [{}] ", app.input)),
-            ),
+        Paragraph::new(q_and_a).wrap(Wrap { trim: true }).block(
+            Block::default()
+                .borders(Borders::ALL)
+                .title(format!(" Pilot Entry [{}] ", app.input)),
+        ),
         chunks[3],
     );
 
@@ -318,7 +333,9 @@ fn draw_widescreen(f: &mut Frame, app: &mut App) {
 // ==========================================
 fn render_timer_gauge(f: &mut Frame, app: &App, area: ratatui::layout::Rect) {
     let ratio = app.remaining_ratio();
-    let timer_color = if app.feedback.is_some() {
+    let timer_color = if app.study_mode {
+        Color::Cyan
+    } else if app.feedback.is_some() {
         Color::DarkGray
     } else if ratio > 0.5 {
         Color::Green
@@ -327,11 +344,15 @@ fn render_timer_gauge(f: &mut Frame, app: &App, area: ratatui::layout::Rect) {
     } else {
         Color::Red
     };
-    let timer_label = if app.feedback.is_some() {
+
+    let timer_label = if app.study_mode {
+        "STUDY MODE — UNTIMED [S]".to_string()
+    } else if app.feedback.is_some() {
         "CLOCK STOPPED".to_string()
     } else {
         format!("{:.1}s remaining", app.remaining_secs())
     };
+
     let gauge = Gauge::default()
         .block(
             Block::default()

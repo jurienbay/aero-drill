@@ -36,6 +36,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     KeyCode::Tab | KeyCode::Right => app.switch_topic(app.topic.next()),
                     KeyCode::BackTab | KeyCode::Left => app.switch_topic(app.topic.prev()),
                     KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
+                    KeyCode::Char('s') | KeyCode::Char('S') => app.toggle_study_mode(),
+                    KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => app.reveal_flashcard(),
                     KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
                     KeyCode::Backspace => app.pop_char(),
                     KeyCode::Enter => app.press_enter(),
@@ -85,6 +87,8 @@ fn main() -> std::io::Result<()> {
                     app.switch_topic(prev);
                 }
                 KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
+                KeyCode::Char('s') | KeyCode::Char('S') => app.toggle_study_mode(),
+                KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => app.reveal_flashcard(),
                 KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
                 KeyCode::Backspace => app.pop_char(),
                 KeyCode::Enter => app.press_enter(),

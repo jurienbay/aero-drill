@@ -1,3 +1,4 @@
+pub mod cloud_types;
 pub mod cloudbase;
 pub mod crosswind;
 pub mod density_alt;
@@ -32,6 +33,7 @@ impl Scenario {
             Topic::Tas => tas::generate(),
             Topic::CloudBase => cloudbase::generate(),
             Topic::Drift => drift::generate(),
+            Topic::CloudTypes => cloud_types::generate(),
         }
     }
 }
