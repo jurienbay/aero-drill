@@ -162,59 +162,6 @@ pub fn render_wind_triangle(trk: i32, wind_spd: i32, angle: i32, from_right: boo
     ]
 }
 
-pub fn render_cloud_type(code: i32) -> Vec<String> {
-    match code {
-        1 => vec![
-            "    ~~~   ~~      ~~~     ".to_string(),
-            "       ~~~    ~~     ~~~  ".to_string(),
-            "  - - - - 25,000 ft - - - ".to_string(),
-            "  (Wispy Ice Filaments)   ".to_string(),
-        ],
-        2 => vec![
-            "  ░░░░░░░  ( O )  ░░░░░░░ ".to_string(),
-            "  ░░░░░░░  HALO   ░░░░░░░ ".to_string(),
-            "  - - - - 22,000 ft - - - ".to_string(),
-            "  (Thin Ice Veil + Halo)  ".to_string(),
-        ],
-        3 => vec![
-            "  ▓▓▓▓▓▓▓▓▓ (·) ▓▓▓▓▓▓▓▓▓ ".to_string(),
-            "  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ".to_string(),
-            "  - - - - 12,000 ft - - - ".to_string(),
-            "  (Grey Sheet / Dim Sun)  ".to_string(),
-        ],
-        4 => vec![
-            "   (  )  (  )  (  )  (  ) ".to_string(),
-            "  (____)(____)(____)(____)".to_string(),
-            "  - - - - 10,000 ft - - - ".to_string(),
-            "  (Mid-Level Puffs/Waves) ".to_string(),
-        ],
-        5 => vec![
-            "        .---.             ".to_string(),
-            "      .(     ).           ".to_string(),
-            "     (_________)          ".to_string(),
-            "  ==== 3,500 ft AGL ====== ".to_string(),
-        ],
-        6 => vec![
-            "   .--. .--. .--. .--.    ".to_string(),
-            "  (____X____X____X____)   ".to_string(),
-            "  - - - - 3,000 ft - - -  ".to_string(),
-            "  (Low Lumpy Layer)       ".to_string(),
-        ],
-        7 => vec![
-            "  ═══════════════════════ ".to_string(),
-            "  ░░░░░░░ DRIZZLE ░░░░░░░ ".to_string(),
-            "  │ │ │ │  800 ft  │ │ │  ".to_string(),
-            "  ▲▲▲▲▲▲▲ TERRAIN ▲▲▲▲▲▲▲ ".to_string(),
-        ],
-        _ => vec![
-            "     _.-'''''''''-._  ANVIL".to_string(),
-            "    (   ⚡  CB  ⚡   )     ".to_string(),
-            "     `.___________.'      ".to_string(),
-            "  /// HAIL / MICROBURST \\".to_string(),
-        ],
-    }
-}
-
 pub fn render_metar_tape(station: &str, wind: &str, vis: &str, wx: &str) -> Vec<String> {
     vec![
         format!("  [ATIS / AWIS : {}]", station),

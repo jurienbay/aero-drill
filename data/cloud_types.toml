@@ -1,0 +1,127 @@
+[[clouds]]
+code = 1
+name = "Cirrus (Ci)"
+level = "High (>20,000 ft)"
+composition = "Ice crystals"
+clue = "Wispy mares' tails; hooks indicate strong upper winds"
+icing = "Nil (pure ice crystals)"
+turbulence = "Nil to Light CAT near jetstream"
+hazard = "Signals approaching warm front / upper jetstream within 12–24 hrs"
+art = [
+  "    ~~~   ~~      ~~~     ",
+  "       ~~~    ~~     ~~~  ",
+  "  - - - - 25,000 ft - - - ",
+  "  (Wispy Ice Filaments)   ",
+]
+
+[[clouds]]
+code = 2
+name = "Cirrostratus (Cs)"
+level = "High (>20,000 ft)"
+composition = "Ice crystals"
+clue = "Thin sheet producing a distinct solar or lunar halo"
+icing = "Nil (pure ice crystals)"
+turbulence = "Nil"
+hazard = "Warm front approaching; ceilings will progressively lower"
+art = [
+  "  ░░░░░░░  ( O )  ░░░░░░░ ",
+  "  ░░░░░░░  HALO   ░░░░░░░ ",
+  "  - - - - 22,000 ft - - - ",
+  "  (Thin Ice Veil + Halo)  ",
+]
+
+[[clouds]]
+code = 3
+name = "Altostratus (As)"
+level = "Middle (6,500–20,000 ft)"
+composition = "Supercooled water & ice"
+clue = "Uniform grey veil; sun looks dim like 'ground glass'"
+icing = "Light to Moderate Rime Icing"
+turbulence = "Light"
+hazard = "Continuous rain/snow ahead of warm front; IFR conditions"
+art = [
+  "  ▓▓▓▓▓▓▓▓▓ (·) ▓▓▓▓▓▓▓▓▓ ",
+  "  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ",
+  "  - - - - 12,000 ft - - - ",
+  "  (Grey Sheet / Dim Sun)  ",
+]
+
+[[clouds]]
+code = 4
+name = "Altocumulus (Ac)"
+level = "Middle (6,500–20,000 ft)"
+composition = "Supercooled water droplets"
+clue = "Mid-level puffy rolls; turrets (Castellanus) show instability"
+icing = "Light to Moderate Rime/Mixed Icing"
+turbulence = "Light to Moderate"
+hazard = "Ac Castellanus warns of afternoon thunderstorms / CB development"
+art = [
+  "   (  )  (  )  (  )  (  ) ",
+  "  (____)(____)(____)(____)",
+  "  - - - - 10,000 ft - - - ",
+  "  (Mid-Level Puffs/Waves) ",
+]
+
+[[clouds]]
+code = 5
+name = "Cumulus (Cu)"
+level = "Low (<6,500 ft)"
+composition = "Water droplets"
+clue = "Flat dark bases with cauliflower tops; daytime thermals"
+icing = "Light to Moderate Clear/Mixed (above freezing level)"
+turbulence = "Moderate thermal turbulence in/below base"
+hazard = "Smooth air above cloud tops; towering Cu (TCu) precedes Cb"
+art = [
+  "        .---.             ",
+  "      .(     ).           ",
+  "     (_________)          ",
+  "  ==== 3,500 ft AGL ====== ",
+]
+
+[[clouds]]
+code = 6
+name = "Stratocumulus (Sc)"
+level = "Low (<6,500 ft)"
+composition = "Water droplets"
+clue = "Lumpy grey/white layer with blue sky breaks between rolls"
+icing = "Light to Moderate Rime Icing (severe near tops if sub-zero)"
+turbulence = "Light to Moderate"
+hazard = "Common coastal/winter layer; traps smoke/haze beneath inversion"
+art = [
+  "   .--. .--. .--. .--.    ",
+  "  (____X____X____X____)   ",
+  "  - - - - 3,000 ft - - -  ",
+  "  (Low Lumpy Layer)       ",
+]
+
+[[clouds]]
+code = 7
+name = "Stratus (St)"
+level = "Low (Surface–2,000 ft)"
+composition = "Small water droplets"
+clue = "Uniform grey fog-like sheet; drizzle or mist"
+icing = "Light Rime Icing (if freezing)"
+turbulence = "Nil to Very Light"
+hazard = "Very low IFR ceilings, hill obscuration, and poor runway visibility"
+art = [
+  "  ═══════════════════════ ",
+  "  ░░░░░░░ DRIZZLE ░░░░░░░ ",
+  "  │ │ │ │  800 ft  │ │ │  ",
+  "  ▲▲▲▲▲▲▲ TERRAIN ▲▲▲▲▲▲▲ ",
+]
+
+[[clouds]]
+code = 8
+name = "Cumulonimbus (Cb)"
+level = "Vertical (Surface–45,000+ ft)"
+composition = "Water, supercooled water, hail & ice"
+clue = "Towering cloud with fibrous anvil top (incus)"
+icing = "SEVERE Clear/Mixed Icing"
+turbulence = "SEVERE to EXTREME Turbulence"
+hazard = "Microbursts, windshear, hail, lightning & tornado risk — AVOID by 20 NM"
+art = [
+  "     _.-'''''''''-._  ANVIL",
+  "    (   ⚡  CB  ⚡   )     ",
+  "     `.___________.'      ",
+  "  /// HAIL / MICROBURST ///",
+]
