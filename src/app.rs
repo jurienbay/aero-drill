@@ -10,19 +10,19 @@ use std::time::{Duration, Instant};
 #[cfg(feature = "web")]
 use web_time::{Duration, Instant};
 
-#[cfg(feature = "web")]
 #[derive(Copy, Clone, PartialEq)]
 pub enum KeypadAction {
-    Digit(char),
-    Minus,
+    Char(char),
     Backspace,
     Enter,
     PrevTopic,
     NextTopic,
     ToggleMix,
+    ToggleStudy,
+    RevealHint,
 }
 
-#[derive(Copy, Clone, PartialEq)]
+#[derive(Debug, Copy, Clone, PartialEq)]
 pub enum Topic {
     OneInSixty,
     Crosswind,
@@ -38,91 +38,68 @@ pub enum Topic {
     Glide,
 }
 
+impl std::fmt::Display for Topic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, " [{}] {} ", self.index(), self.label())
+    }
+}
+
 impl Topic {
-    pub fn titles() -> Vec<&'static str> {
-        vec![
-            " [0] 1-in-60 ",
-            " [1] X-Wind ",
-            " [2] Density Alt ",
-            " [3] 3:1 TOD ",
-            " [4] Fuel ",
-            " [5] ETA / TSD ",
-            " [6] TAS ",
-            " [7] Base ",
-            " [8] Drift ",
-            " [9] Cloud ",
-            " [10] METAR ",
-            " [11] Glide ",
-        ]
+    pub const ALL: [Topic; 12] = [
+        Topic::OneInSixty,
+        Topic::Crosswind,
+        Topic::DensityAlt,
+        Topic::Tod,
+        Topic::Fuel,
+        Topic::Tsd,
+        Topic::Tas,
+        Topic::CloudBase,
+        Topic::Drift,
+        Topic::CloudTypes,
+        Topic::Metar,
+        Topic::Glide,
+    ];
+
+    pub fn label(&self) -> &'static str {
+        match self {
+            Topic::OneInSixty => "1-in-60",
+            Topic::Crosswind => "X-Wind",
+            Topic::DensityAlt => "Density Alt",
+            Topic::Tod => "3:1 TOD",
+            Topic::Fuel => "Fuel",
+            Topic::Tsd => "ETA / TSD",
+            Topic::Tas => "TAS",
+            Topic::CloudBase => "Base",
+            Topic::Drift => "Drift",
+            Topic::CloudTypes => "Cloud",
+            Topic::Metar => "METAR",
+            Topic::Glide => "Glide",
+        }
+    }
+
+    pub fn titles() -> Vec<String> {
+        Self::ALL.iter().map(|t| t.to_string()).collect()
+    }
+
+    pub fn from_index(idx: usize) -> Option<Self> {
+        Self::ALL.get(idx).copied()
     }
 
     pub fn index(&self) -> usize {
-        match self {
-            Topic::OneInSixty => 0,
-            Topic::Crosswind => 1,
-            Topic::DensityAlt => 2,
-            Topic::Tod => 3,
-            Topic::Fuel => 4,
-            Topic::Tsd => 5,
-            Topic::Tas => 6,
-            Topic::CloudBase => 7,
-            Topic::Drift => 8,
-            Topic::CloudTypes => 9,
-            Topic::Metar => 10,
-            Topic::Glide => 11,
-        }
+        Self::ALL.iter().position(|t| t == self).unwrap_or(0)
     }
 
     pub fn next(&self) -> Self {
-        match self {
-            Topic::OneInSixty => Topic::Crosswind,
-            Topic::Crosswind => Topic::DensityAlt,
-            Topic::DensityAlt => Topic::Tod,
-            Topic::Tod => Topic::Fuel,
-            Topic::Fuel => Topic::Tsd,
-            Topic::Tsd => Topic::Tas,
-            Topic::Tas => Topic::CloudBase,
-            Topic::CloudBase => Topic::Drift,
-            Topic::Drift => Topic::CloudTypes,
-            Topic::CloudTypes => Topic::Metar,
-            Topic::Metar => Topic::Glide,
-            Topic::Glide => Topic::OneInSixty,
-        }
+        Self::ALL[(self.index() + 1) % Self::ALL.len()]
     }
 
     pub fn prev(&self) -> Self {
-        match self {
-            Topic::OneInSixty => Topic::Glide,
-            Topic::Crosswind => Topic::OneInSixty,
-            Topic::DensityAlt => Topic::Crosswind,
-            Topic::Tod => Topic::DensityAlt,
-            Topic::Fuel => Topic::Tod,
-            Topic::Tsd => Topic::Fuel,
-            Topic::Tas => Topic::Tsd,
-            Topic::CloudBase => Topic::Tas,
-            Topic::Drift => Topic::CloudBase,
-            Topic::CloudTypes => Topic::Drift,
-            Topic::Metar => Topic::CloudTypes,
-            Topic::Glide => Topic::Metar,
-        }
+        Self::ALL[(self.index() + Self::ALL.len() - 1) % Self::ALL.len()]
     }
 
     pub fn random() -> Self {
         let mut rng = rand::rng();
-        match rng.random_range(0..12) {
-            0 => Topic::OneInSixty,
-            1 => Topic::Crosswind,
-            2 => Topic::DensityAlt,
-            3 => Topic::Tod,
-            4 => Topic::Fuel,
-            5 => Topic::Tsd,
-            6 => Topic::Tas,
-            7 => Topic::CloudBase,
-            8 => Topic::Drift,
-            9 => Topic::CloudTypes,
-            10 => Topic::Metar,
-            _ => Topic::Glide,
-        }
+        Self::ALL[rng.random_range(0..Self::ALL.len())]
     }
 }
 
@@ -180,11 +157,7 @@ impl App {
     pub fn switch_topic(&mut self, topic: Topic) {
         self.mix_mode = false;
         self.topic = topic;
-        self.scenario = Scenario::generate(topic);
-        self.input.clear();
-        self.feedback = None;
-        self.time_limit = self.adaptive_time_limit();
-        self.question_started = Instant::now();
+        self.next_question();
     }
 
     pub fn toggle_mix_mode(&mut self) {
@@ -227,7 +200,10 @@ impl App {
         if self.feedback.is_none() {
             self.feedback = Some((
                 true,
-                format!("FLASHCARD: {} | Press [Enter] for next", self.scenario.explanation),
+                format!(
+                    "FLASHCARD: {} | Press [Enter] for next",
+                    self.scenario.explanation
+                ),
             ));
         }
     }
@@ -294,6 +270,26 @@ impl App {
                     format!("INCORRECT (You: {}). {}", val, self.scenario.explanation),
                 ));
             }
+        }
+    }
+
+    pub fn handle_action(&mut self, action: KeypadAction) {
+        match action {
+            KeypadAction::Char(c) if c.is_ascii_digit() || c == '-' => self.push_char(c),
+            KeypadAction::Backspace => self.pop_char(),
+            KeypadAction::Enter => self.press_enter(),
+            KeypadAction::PrevTopic => {
+                let prev = self.topic.prev();
+                self.switch_topic(prev);
+            }
+            KeypadAction::NextTopic => {
+                let next = self.topic.next();
+                self.switch_topic(next);
+            }
+            KeypadAction::ToggleMix => self.toggle_mix_mode(),
+            KeypadAction::ToggleStudy => self.toggle_study_mode(),
+            KeypadAction::RevealHint => self.reveal_flashcard(),
+            _ => {}
         }
     }
 }

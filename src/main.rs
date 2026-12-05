@@ -1,4 +1,4 @@
-use aero_drill::app::App;
+use aero_drill::app::{App, KeypadAction};
 use aero_drill::ui;
 
 // ==========================================
@@ -33,14 +33,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 match key.code {
                     KeyCode::Esc => break,
-                    KeyCode::Tab | KeyCode::Right => app.switch_topic(app.topic.next()),
-                    KeyCode::BackTab | KeyCode::Left => app.switch_topic(app.topic.prev()),
-                    KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
-                    KeyCode::Char('s') | KeyCode::Char('S') => app.toggle_study_mode(),
-                    KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => app.reveal_flashcard(),
-                    KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
-                    KeyCode::Backspace => app.pop_char(),
-                    KeyCode::Enter => app.press_enter(),
+                    KeyCode::Tab | KeyCode::Right => app.handle_action(KeypadAction::NextTopic),
+                    KeyCode::BackTab | KeyCode::Left => app.handle_action(KeypadAction::PrevTopic),
+                    KeyCode::Char('m') | KeyCode::Char('M') => {
+                        app.handle_action(KeypadAction::ToggleMix)
+                    }
+                    KeyCode::Char('s') | KeyCode::Char('S') => {
+                        app.handle_action(KeypadAction::ToggleStudy)
+                    }
+                    KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => {
+                        app.handle_action(KeypadAction::RevealHint)
+                    }
+                    KeyCode::Char(c) => app.handle_action(KeypadAction::Char(c)),
+                    KeyCode::Backspace => app.handle_action(KeypadAction::Backspace),
+                    KeyCode::Enter => app.handle_action(KeypadAction::Enter),
                     _ => {}
                 }
             }
@@ -58,7 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ==========================================
 #[cfg(feature = "web")]
 fn main() -> std::io::Result<()> {
-    use aero_drill::app::{KeypadAction, Topic};
+    use aero_drill::app::Topic;
     use ratatui::Terminal;
     use ratzilla::{
         event::{KeyCode, MouseButton, MouseEventKind},
@@ -78,20 +84,20 @@ fn main() -> std::io::Result<()> {
         move |key_event| {
             let mut app = app.borrow_mut();
             match key_event.code {
-                KeyCode::Tab | KeyCode::Right => {
-                    let next = app.topic.next();
-                    app.switch_topic(next);
+                KeyCode::Tab | KeyCode::Right => app.handle_action(KeypadAction::NextTopic),
+                KeyCode::Left => app.handle_action(KeypadAction::PrevTopic),
+                KeyCode::Char('m') | KeyCode::Char('M') => {
+                    app.handle_action(KeypadAction::ToggleMix)
                 }
-                KeyCode::Left => {
-                    let prev = app.topic.prev();
-                    app.switch_topic(prev);
+                KeyCode::Char('s') | KeyCode::Char('S') => {
+                    app.handle_action(KeypadAction::ToggleStudy)
                 }
-                KeyCode::Char('m') | KeyCode::Char('M') => app.toggle_mix_mode(),
-                KeyCode::Char('s') | KeyCode::Char('S') => app.toggle_study_mode(),
-                KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => app.reveal_flashcard(),
-                KeyCode::Char(c) if c.is_ascii_digit() || c == '-' => app.push_char(c),
-                KeyCode::Backspace => app.pop_char(),
-                KeyCode::Enter => app.press_enter(),
+                KeyCode::Char('h') | KeyCode::Char('H') | KeyCode::Char('?') => {
+                    app.handle_action(KeypadAction::RevealHint)
+                }
+                KeyCode::Char(c) => app.handle_action(KeypadAction::Char(c)),
+                KeyCode::Backspace => app.handle_action(KeypadAction::Backspace),
+                KeyCode::Enter => app.handle_action(KeypadAction::Enter),
                 _ => {}
             }
         }
@@ -122,41 +128,7 @@ fn main() -> std::io::Result<()> {
             }
 
             if let Some(action) = hit_action {
-                match action {
-                    KeypadAction::Digit(c) => {
-                        if app.feedback.is_none() {
-                            app.input.push(c);
-                        }
-                    }
-                    KeypadAction::Minus => {
-                        if app.feedback.is_none() && app.input.is_empty() {
-                            app.input.push('-');
-                        }
-                    }
-                    KeypadAction::Backspace => {
-                        if app.feedback.is_none() {
-                            app.input.pop();
-                        }
-                    }
-                    KeypadAction::Enter => {
-                        if app.feedback.is_some() {
-                            app.next_question();
-                        } else if !app.input.is_empty() {
-                            app.submit();
-                        }
-                    }
-                    KeypadAction::PrevTopic => {
-                        let prev = app.topic.prev();
-                        app.switch_topic(prev);
-                    }
-                    KeypadAction::NextTopic => {
-                        let next = app.topic.next();
-                        app.switch_topic(next);
-                    }
-                    KeypadAction::ToggleMix => {
-                        app.toggle_mix_mode();
-                    }
-                }
+                app.handle_action(action);
                 return;
             }
 
@@ -173,21 +145,9 @@ fn main() -> std::io::Result<()> {
                 for (idx, title) in titles.iter().enumerate() {
                     let width = title.chars().count() as u16;
                     if col >= cursor_x && col < cursor_x + width {
-                        let selected = match idx {
-                            0 => Topic::OneInSixty,
-                            1 => Topic::Crosswind,
-                            2 => Topic::DensityAlt,
-                            3 => Topic::Tod,
-                            4 => Topic::Fuel,
-                            5 => Topic::Tsd,
-                            6 => Topic::Tas,
-                            7 => Topic::CloudBase,
-                            8 => Topic::Drift,
-                            9 => Topic::CloudTypes,
-                            10 => Topic::Metar,
-                            _ => Topic::Glide,
-                        };
-                        app.switch_topic(selected);
+                        if let Some(selected) = Topic::from_index(idx) {
+                            app.switch_topic(selected);
+                        }
                         return;
                     }
                     // +1 for the "|" divider between tabs in ratatui Tabs widget

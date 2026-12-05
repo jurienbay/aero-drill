@@ -1,23 +1,10 @@
-use aero_drill::app::{App, Topic};
+use aero_drill::app::{App, KeypadAction, Topic};
 use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
 
 fn all_topics() -> [Topic; 12] {
-    [
-        Topic::OneInSixty,
-        Topic::Crosswind,
-        Topic::DensityAlt,
-        Topic::Tod,
-        Topic::Fuel,
-        Topic::Tsd,
-        Topic::Tas,
-        Topic::CloudBase,
-        Topic::Drift,
-        Topic::CloudTypes,
-        Topic::Metar,
-        Topic::Glide,
-    ]
+    Topic::ALL
 }
 
 #[test]
@@ -213,4 +200,67 @@ fn reveal_flashcard_shows_explanation_without_penalizing_streak() {
     let first_msg = app.feedback.clone();
     app.reveal_flashcard();
     assert_eq!(app.feedback, first_msg);
+}
+
+#[test]
+fn glide_bounds_and_instrument_are_valid() {
+    for _ in 0..100 {
+        let g = Scenario::generate(Topic::Glide);
+        // Altitudes 2,000..=10,000 ft AGL, glide ratios 6:1 (1.0x), 9:1 (1.5x), 12:1 (2.0x)
+        // Min = 2 * 1.0 = 2 NM; Max = 10 * 2.0 = 20 NM
+        assert!(g.answer >= 2 && g.answer <= 20, "Unexpected glide NM: {}", g.answer);
+        assert_eq!(g.tolerance, 1);
+    }
+
+    let cone = instruments::render_glide_cone(6000, 9);
+    assert_eq!(cone.len(), 4);
+    assert!(cone[0].contains("6000") && cone[0].contains("9:1"));
+}
+
+#[test]
+fn handle_action_dispatches_navigation_modes_and_input() {
+    let mut app = App::new();
+    assert_eq!(app.topic, Topic::OneInSixty);
+
+    // Topic navigation actions
+    app.handle_action(KeypadAction::NextTopic);
+    assert_eq!(app.topic, Topic::Crosswind);
+    app.handle_action(KeypadAction::PrevTopic);
+    assert_eq!(app.topic, Topic::OneInSixty);
+
+    // Toggle Study & Mix modes
+    app.handle_action(KeypadAction::ToggleStudy);
+    assert!(app.study_mode);
+    app.handle_action(KeypadAction::ToggleStudy);
+    assert!(!app.study_mode);
+
+    app.handle_action(KeypadAction::ToggleMix);
+    assert!(app.mix_mode);
+    app.switch_topic(Topic::Glide);
+    assert!(!app.mix_mode);
+
+    // Digit entry, backspace, invalid character filtering, and Enter submission
+    app.handle_action(KeypadAction::Char('9'));
+    app.handle_action(KeypadAction::Char('x')); // Ignored
+    assert_eq!(app.input, "9");
+
+    app.handle_action(KeypadAction::Backspace);
+    assert!(app.input.is_empty());
+
+    for ch in app.scenario.answer.to_string().chars() {
+        app.handle_action(KeypadAction::Char(ch));
+    }
+    app.handle_action(KeypadAction::Enter);
+    assert_eq!(app.streak, 1);
+    assert!(matches!(app.feedback, Some((true, _))));
+
+    // Pressing Enter again advances to the next question
+    app.handle_action(KeypadAction::Enter);
+    assert!(app.feedback.is_none());
+    assert!(app.input.is_empty());
+
+    // RevealHint shows explanation without resetting streak
+    app.handle_action(KeypadAction::RevealHint);
+    assert_eq!(app.streak, 1);
+    assert!(matches!(app.feedback, Some((true, _))));
 }

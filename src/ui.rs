@@ -78,17 +78,12 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
         nav_chunks[0],
     );
 
-    let titles = Topic::titles();
-    // Strip "[0] " prefix on mobile so the topic name fits cleanly
-    let raw_title = titles[app.topic.index()].trim();
-    let short_title = raw_title.splitn(2, ' ').nth(1).unwrap_or(raw_title);
-    let mix_badge = if app.mix_mode { "MIX" } else { "1x" };
     let header_text = format!(
         "{} ({}/{}) [{}]",
-        short_title,
+        app.topic.label(),
         app.topic.index() + 1,
-        titles.len(),
-        mix_badge
+        Topic::ALL.len(),
+        if app.mix_mode { "MIX" } else { "1x" }
     );
 
     f.render_widget(
