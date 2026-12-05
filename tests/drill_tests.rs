@@ -3,7 +3,7 @@ use aero_drill::drills::Scenario;
 use aero_drill::instruments;
 use std::time::Duration;
 
-const NUM_OF_TOPICS: usize = 14;
+const NUM_OF_TOPICS: usize = 15;
 
 fn all_topics() -> [Topic; NUM_OF_TOPICS] {
     Topic::ALL
@@ -315,4 +315,18 @@ fn pnr_etp_bounds_and_instrument_are_valid() {
     let plot = instruments::render_pnr_etp(120, 180, true);
     assert_eq!(plot.len(), 4);
     assert!(plot[0].contains("[ETP]") && plot[0].contains("120kt") && plot[0].contains("180kt"));
+}
+
+#[test]
+fn loading_bounds_and_instrument_are_valid() {
+    for _ in 0..100 {
+        let l = Scenario::generate(Topic::Loading);
+        assert!(l.answer >= 20 && l.answer <= 120, "Unexpected W&B value: {}", l.answer);
+        assert_eq!(l.tolerance, 1);
+    }
+
+    let beam = instruments::render_cg_beam(1000, 2600, 80, true);
+    assert_eq!(beam.len(), 4);
+    assert!(beam[0].contains("1000") && beam[0].contains("2600"));
+    assert!(beam[2].contains("80 kg") && beam[2].contains("AFT"));
 }

@@ -38,6 +38,7 @@ pub enum Topic {
     Glide,
     AirLaw,
     PnrEtp,
+    Loading,
 }
 
 impl std::fmt::Display for Topic {
@@ -47,7 +48,7 @@ impl std::fmt::Display for Topic {
 }
 
 impl Topic {
-    pub const ALL: [Topic; 14] = [
+    pub const ALL: [Topic; 15] = [
         Topic::OneInSixty,
         Topic::Crosswind,
         Topic::DensityAlt,
@@ -62,6 +63,7 @@ impl Topic {
         Topic::Glide,
         Topic::AirLaw,
         Topic::PnrEtp,
+        Topic::Loading,
     ];
 
     pub fn label(&self) -> &'static str {
@@ -80,6 +82,7 @@ impl Topic {
             Topic::Glide => "Glide",
             Topic::AirLaw => "Air Law",
             Topic::PnrEtp => "PNR/ETP",
+            Topic::Loading => "W & B",
         }
     }
 
