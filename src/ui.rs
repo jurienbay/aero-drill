@@ -12,7 +12,7 @@ use crate::app::KeypadAction;
 
 pub fn draw(f: &mut Frame, app: &mut App) {
     let area = f.area();
-    let is_compact = area.width < 65;
+    let is_compact = area.width < 85;
 
     #[cfg(feature = "web")]
     {
@@ -35,7 +35,7 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
         Constraint::Length(3),  // 0: Compact Topic Selector (< Topic >)
         Constraint::Length(2),  // 1: Compact Pressure Timer Bar
         Constraint::Length(6),  // 2: Flight Data
-        Constraint::Length(4),  // 3: Question (line 1) + Visible Input (line 2)
+        Constraint::Length(5),  // 3: Question (line 1) + Visible Input (line 2)
         Constraint::Min(3),     // 4: Debrief
         Constraint::Length(1),  // 5: Footer
         Constraint::Length(11), // 6: Empty spacer so HTML #mobile-keypad doesn't cover UI
@@ -176,7 +176,7 @@ fn draw_mobile(f: &mut Frame, app: &mut App) {
             .map(|l| Line::from(Span::styled(l, Style::default().fg(Color::Green))))
             .collect();
         f.render_widget(
-            Paragraph::new(data_lines).block(
+            Paragraph::new(data_lines).wrap(Wrap { trim: true }).block(
                 Block::default()
                     .borders(Borders::ALL)
                     .title(" Flight Data "),
